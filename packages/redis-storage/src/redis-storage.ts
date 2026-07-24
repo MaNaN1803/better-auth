@@ -102,13 +102,37 @@ return value
 		},
 
 		async listKeys(): Promise<string[]> {
-			const keys = await client.keys(`${keyPrefix}*`);
-			return keys.map((key) => key.replace(keyPrefix, ""));
+			const allKeys: string[] = [];
+			let cursor = "0";
+			do {
+				const [nextCursor, keys] = await client.scan(
+					cursor,
+					"MATCH",
+					`${keyPrefix}*`,
+					"COUNT",
+					1000,
+				);
+				cursor = nextCursor;
+				allKeys.push(...keys.map((key) => key.replace(keyPrefix, "")));
+			} while (cursor !== "0");
+			return allKeys;
 		},
 
 		async clear(): Promise<void> {
-			const keys = await client.keys(`${keyPrefix}*`);
-			await client.del(...keys);
+			let cursor = "0";
+			do {
+				const [nextCursor, keys] = await client.scan(
+					cursor,
+					"MATCH",
+					`${keyPrefix}*`,
+					"COUNT",
+					1000,
+				);
+				cursor = nextCursor;
+				if (keys.length > 0) {
+					await client.del(...keys);
+				}
+			} while (cursor !== "0");
 		},
 	} satisfies SecondaryStorage & {
 		listKeys: () => Promise<string[]>;
