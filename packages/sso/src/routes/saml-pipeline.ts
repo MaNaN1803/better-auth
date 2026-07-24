@@ -431,7 +431,7 @@ export async function processSAMLResponse(
 	}
 
 	// 12. InResponseTo validation
-	const inResponseTo = (extract as SAMLAssertionExtract).inResponseTo as
+	const inResponseTo = (extract as SAMLAssertionExtract).response?.inResponseTo as
 		| string
 		| undefined;
 	const shouldValidateInResponseTo =
