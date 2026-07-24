@@ -221,6 +221,16 @@ export const getOrgAdapter = <O extends OrganizationOptions>(
 			]);
 			// Prisma/Drizzle default findMany to ~100 when limit is omitted.
 			// Bound by the members result so every joined user row is fetched.
+			if (members[0].length === 0) {
+				return {
+					members: [],
+					total:
+						typeof members[1] === "string"
+							? parseInt(members[1])
+							: (members[1] as number),
+				};
+			}
+
 			const users = await adapter.findMany<User>({
 				model: "user",
 				where: [
